@@ -16,8 +16,6 @@ public interface MessageService {
 
   MessageDto find(UUID id);
 
-  List<MessageDto> findAllByChannelId(UUID channelId);
-
   PageResponse<MessageDto> findAllByChannelId(UUID channelId, Pageable pageable);
 
   MessageDto update(UUID id, MessageUpdateRequest request);

@@ -63,13 +63,6 @@ public class BasicMessageService implements MessageService {
   }
 
   @Override
-  public List<MessageDto> findAllByChannelId(UUID channelId) {
-    return messageRepository.findAllByChannelId(channelId).stream()
-        .map(messageMapper::toDto)
-        .toList();
-  }
-
-  @Override
   public PageResponse<MessageDto> findAllByChannelId(UUID channelId, Pageable pageable) {
     Slice<MessageDto> slice =
         messageRepository.findAllByChannelId(channelId, pageable).map(messageMapper::toDto);

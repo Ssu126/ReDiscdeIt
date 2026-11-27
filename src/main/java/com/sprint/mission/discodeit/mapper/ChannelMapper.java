@@ -8,7 +8,6 @@ import com.sprint.mission.discodeit.entity.Message;
 import com.sprint.mission.discodeit.repository.MessageRepository;
 import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import java.time.Instant;
-import java.util.Comparator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
@@ -32,9 +31,9 @@ public class ChannelMapper {
   }
 
   private Instant findLastMessageAt(Channel channel) {
-    return messageRepository.findAllByChannelId(channel.getId()).stream()
+    return messageRepository
+        .findTopByChannelIdOrderByCreatedAtDesc(channel.getId())
         .map(Message::getCreatedAt)
-        .max(Comparator.naturalOrder())
         .orElse(null);
   }
 
