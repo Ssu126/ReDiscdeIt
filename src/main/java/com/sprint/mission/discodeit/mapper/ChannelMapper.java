@@ -9,35 +9,29 @@ import com.sprint.mission.discodeit.repository.MessageRepository;
 import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import java.time.Instant;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+import org.springframework.beans.factory.annotation.Autowired;
 
-@Component
-@RequiredArgsConstructor
-public class ChannelMapper {
+@Mapper(componentModel = "spring", uses = UserMapper.class)
+public abstract class ChannelMapper {
 
-  private final MessageRepository messageRepository;
-  private final ReadStatusRepository readStatusRepository;
-  private final UserMapper userMapper;
+  @Autowired protected MessageRepository messageRepository;
+  @Autowired protected ReadStatusRepository readStatusRepository;
+  @Autowired protected UserMapper userMapper;
 
-  public ChannelDto toDto(Channel channel) {
-    return new ChannelDto(
-        channel.getId(),
-        channel.getName(),
-        channel.getDescription(),
-        channel.getType(),
-        findLastMessageAt(channel),
-        findParticipants(channel));
-  }
+  @Mapping(target = "lastMessageAt", expression = "java(findLastMessageAt(channel))")
+  @Mapping(target = "participants", expression = "java(findParticipants(channel))")
+  public abstract ChannelDto toDto(Channel channel);
 
-  private Instant findLastMessageAt(Channel channel) {
+  protected Instant findLastMessageAt(Channel channel) {
     return messageRepository
         .findTopByChannelIdOrderByCreatedAtDesc(channel.getId())
         .map(Message::getCreatedAt)
         .orElse(null);
   }
 
-  private List<UserDto> findParticipants(Channel channel) {
+  protected List<UserDto> findParticipants(Channel channel) {
     if (channel.getType() != ChannelType.PRIVATE) {
       return List.of();
     }

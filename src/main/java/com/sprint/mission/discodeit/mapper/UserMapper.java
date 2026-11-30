@@ -2,30 +2,12 @@ package com.sprint.mission.discodeit.mapper;
 
 import com.sprint.mission.discodeit.dto.response.UserDto;
 import com.sprint.mission.discodeit.entity.User;
-import com.sprint.mission.discodeit.entity.UserStatus;
-import lombok.RequiredArgsConstructor;
-import org.springframework.stereotype.Component;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
-@Component
-@RequiredArgsConstructor
-public class UserMapper {
+@Mapper(componentModel = "spring", uses = BinaryContentMapper.class)
+public interface UserMapper {
 
-  private final BinaryContentMapper binaryContentMapper;
-
-  public UserDto toDto(User user) {
-    if (user == null) {
-      return null;
-    }
-    return new UserDto(
-        user.getId(),
-        user.getUsername(),
-        user.getEmail(),
-        binaryContentMapper.toDto(user.getProfile()),
-        isOnline(user));
-  }
-
-  private boolean isOnline(User user) {
-    UserStatus userStatus = user.getStatus();
-    return userStatus != null && userStatus.isOnline();
-  }
+  @Mapping(target = "online", source = "status.online", defaultValue = "false")
+  UserDto toDto(User user);
 }
