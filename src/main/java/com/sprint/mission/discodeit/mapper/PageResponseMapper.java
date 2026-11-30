@@ -8,17 +8,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class PageResponseMapper {
 
-  public <T> PageResponse<T> fromSlice(Slice<T> slice) {
+  public <T> PageResponse<T> fromSlice(Slice<T> slice, Object nextCursor) {
     return new PageResponse<>(
-        slice.getContent(), slice.getNumber(), slice.getSize(), slice.hasNext(), null);
+        slice.getContent(), nextCursor, slice.getSize(), slice.hasNext(), null);
   }
 
-  public <T> PageResponse<T> fromPage(Page<T> page) {
+  public <T> PageResponse<T> fromPage(Page<T> page, Object nextCursor) {
     return new PageResponse<>(
-        page.getContent(),
-        page.getNumber(),
-        page.getSize(),
-        page.hasNext(),
-        page.getTotalElements());
+        page.getContent(), nextCursor, page.getSize(), page.hasNext(), page.getTotalElements());
   }
 }

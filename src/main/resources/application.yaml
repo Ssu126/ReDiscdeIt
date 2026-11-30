@@ -8,11 +8,13 @@ spring:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
   jpa:
+    open-in-view: false
     hibernate:
       ddl-auto: validate
     properties:
       hibernate:
         format_sql: true
+        default_batch_fetch_size: 100
 
 logging:
   level:

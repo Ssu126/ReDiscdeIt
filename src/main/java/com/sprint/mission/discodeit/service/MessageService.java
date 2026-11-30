@@ -5,6 +5,7 @@ import com.sprint.mission.discodeit.dto.request.MessageCreateRequest;
 import com.sprint.mission.discodeit.dto.request.MessageUpdateRequest;
 import com.sprint.mission.discodeit.dto.response.MessageDto;
 import com.sprint.mission.discodeit.dto.response.PageResponse;
+import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.domain.Pageable;
@@ -16,9 +17,7 @@ public interface MessageService {
 
   MessageDto find(UUID id);
 
-  List<MessageDto> findAllByChannelId(UUID channelId);
-
-  PageResponse<MessageDto> findAllByChannelId(UUID channelId, Pageable pageable);
+  PageResponse<MessageDto> findAllByChannelId(UUID channelId, Instant cursor, Pageable pageable);
 
   MessageDto update(UUID id, MessageUpdateRequest request);
 

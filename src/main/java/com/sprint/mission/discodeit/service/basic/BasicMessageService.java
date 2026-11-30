@@ -17,10 +17,12 @@ import com.sprint.mission.discodeit.repository.MessageRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.MessageService;
 import com.sprint.mission.discodeit.storage.BinaryContentStorage;
+import java.time.Instant;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Slice;
 import org.springframework.stereotype.Service;
@@ -63,17 +65,22 @@ public class BasicMessageService implements MessageService {
   }
 
   @Override
-  public List<MessageDto> findAllByChannelId(UUID channelId) {
-    return messageRepository.findAllByChannelId(channelId).stream()
-        .map(messageMapper::toDto)
-        .toList();
-  }
+  public PageResponse<MessageDto> findAllByChannelId(
+      UUID channelId, Instant cursor, Pageable pageable) {
 
-  @Override
-  public PageResponse<MessageDto> findAllByChannelId(UUID channelId, Pageable pageable) {
+    Pageable firstPage = PageRequest.of(0, pageable.getPageSize(), pageable.getSort());
+
     Slice<MessageDto> slice =
-        messageRepository.findAllByChannelId(channelId, pageable).map(messageMapper::toDto);
-    return pageResponseMapper.fromSlice(slice);
+        (cursor == null
+                ? messageRepository.findAllByChannelId(channelId, firstPage)
+                : messageRepository.findAllByChannelIdAndCreatedAtLessThan(
+                    channelId, cursor, pageable))
+            .map(messageMapper::toDto);
+
+    Instant nextCursor =
+        slice.hasNext() ? slice.getContent().get(slice.getContent().size() - 1).createdAt() : null;
+
+    return pageResponseMapper.fromSlice(slice, nextCursor);
   }
 
   @Override
