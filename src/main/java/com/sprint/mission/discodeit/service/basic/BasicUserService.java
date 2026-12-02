@@ -18,9 +18,11 @@ import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
@@ -42,6 +44,10 @@ public class BasicUserService implements UserService {
     new UserStatus(user, Instant.now());
 
     User savedUser = userRepository.save(user);
+    log.debug(
+        "사용자 저장: userId = {}, 프로필 = {}",
+        savedUser.getId(),
+        profileContent != null ? profileContent.getId() : "없음");
     return userMapper.toDto(savedUser);
   }
 
@@ -70,11 +76,21 @@ public class BasicUserService implements UserService {
       validateDuplicateEmail(updateRequest.newEmail());
     }
 
+    BinaryContent newProfile = saveProfile(profile);
+
     user.update(
         updateRequest.newUsername(),
         updateRequest.newEmail(),
         updateRequest.newPassword(),
-        saveProfile(profile));
+        newProfile);
+
+    log.debug(
+        "사용자 정보 변경: userId = {}, 이름 변경 = {}, 이메일 변경 = {}, 비밀번호 변경 = {}, 프로필 변경 = {}",
+        id,
+        updateRequest.newUsername() != null,
+        updateRequest.newEmail() != null,
+        updateRequest.newPassword() != null,
+        newProfile != null);
 
     return userMapper.toDto(user);
   }
@@ -83,6 +99,7 @@ public class BasicUserService implements UserService {
   @Transactional
   public void delete(UUID id) {
     User user = findUserOrThrow(id);
+    log.debug("사용자 삭제 처리: userId = {}", id);
     userRepository.delete(user);
   }
 
@@ -92,6 +109,10 @@ public class BasicUserService implements UserService {
             request -> {
               BinaryContent binaryContent = binaryContentRepository.save(request.toEntity());
               binaryContentStorage.put(binaryContent.getId(), request.bytes());
+              log.debug(
+                  "프로필 이미지 저장: binaryContentId = {}, fileName = {}",
+                  binaryContent.getId(),
+                  binaryContent.getFileName());
               return binaryContent;
             })
         .orElse(null);
@@ -99,12 +120,14 @@ public class BasicUserService implements UserService {
 
   private void validateDuplicateUsername(String username) {
     if (userRepository.existsByUsername(username)) {
+      log.warn("사용자 이름 중복: username = {}", username);
       throw new IllegalArgumentException("이미 존재하는 이름: " + username);
     }
   }
 
   private void validateDuplicateEmail(String email) {
     if (userRepository.existsByEmail(email)) {
+      log.warn("이메일 중복으로 요청 거부");
       throw new IllegalArgumentException("이미 존재하는 이메일: " + email);
     }
   }
@@ -112,6 +135,10 @@ public class BasicUserService implements UserService {
   private User findUserOrThrow(UUID id) {
     return userRepository
         .findById(id)
-        .orElseThrow(() -> new NoSuchElementException("존재하지 않는 유저 id: " + id));
+        .orElseThrow(
+            () -> {
+              log.warn("존재하지 않는 사용자: userId = {}", id);
+              return new NoSuchElementException("존재하지 않는 유저 id: " + id);
+            });
   }
 }
