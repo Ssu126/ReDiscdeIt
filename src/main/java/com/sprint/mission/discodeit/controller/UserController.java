@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -24,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+@Slf4j
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/users")
@@ -37,7 +39,12 @@ public class UserController {
       @RequestPart("userCreateRequest") UserCreateRequest request,
       @RequestPart(value = "profile", required = false) MultipartFile profile)
       throws IOException {
+    log.debug(
+        "사용자 생성 요청: username = {}, 프로필 첨부 = {}",
+        request.username(),
+        profile != null && !profile.isEmpty());
     UserDto created = userService.create(request, toProfileRequest(profile));
+    log.info("사용자 생성 완료: userId = {}", created.id());
     return ResponseEntity.status(HttpStatus.CREATED).body(created);
   }
 
@@ -50,7 +57,10 @@ public class UserController {
       @RequestPart("userUpdateRequest") UserUpdateRequest request,
       @RequestPart(value = "profile", required = false) MultipartFile profile)
       throws IOException {
-    return ResponseEntity.ok(userService.update(userId, request, toProfileRequest(profile)));
+    log.debug("사용자 수정 요청: userId = {}, 프로필 첨부 = {}", userId, profile != null && !profile.isEmpty());
+    UserDto updated = userService.update(userId, request, toProfileRequest(profile));
+    log.info("사용자 수정 완료: userId = {}", userId);
+    return ResponseEntity.ok(updated);
   }
 
   @RequestMapping(value = "/{userId}/userStatus", method = RequestMethod.PATCH)
@@ -61,7 +71,9 @@ public class UserController {
 
   @RequestMapping(value = "/{userId}", method = RequestMethod.DELETE)
   public ResponseEntity<Void> delete(@PathVariable UUID userId) {
+    log.debug("사용자 삭제 요청: userId = {}", userId);
     userService.delete(userId);
+    log.info("사용자 삭제 완료: userId = {}", userId);
     return ResponseEntity.noContent().build();
   }
 
