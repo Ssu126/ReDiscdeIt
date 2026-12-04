@@ -8,6 +8,9 @@ import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ChannelType;
 import com.sprint.mission.discodeit.entity.ReadStatus;
 import com.sprint.mission.discodeit.entity.User;
+import com.sprint.mission.discodeit.exception.channel.ChannelNotFoundException;
+import com.sprint.mission.discodeit.exception.channel.PrivateChannelUpdateException;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
 import com.sprint.mission.discodeit.mapper.ChannelMapper;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
 import com.sprint.mission.discodeit.repository.MessageRepository;
@@ -15,7 +18,6 @@ import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.ChannelService;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -90,8 +92,7 @@ public class BasicChannelService implements ChannelService {
     Channel channel = findChannelOrThrow(id);
 
     if (channel.getType() == ChannelType.PRIVATE) {
-      log.warn("비공개 채널 수정 거부: channelId = {}", id);
-      throw new IllegalArgumentException("PRIVATE 채널은 수정할 수 없습니다: " + channel.getId());
+      throw new PrivateChannelUpdateException(id);
     }
 
     channel.update(request.newName(), request.newDescription());
@@ -115,22 +116,10 @@ public class BasicChannelService implements ChannelService {
   }
 
   private User findUserOrThrow(UUID id) {
-    return userRepository
-        .findById(id)
-        .orElseThrow(
-            () -> {
-              log.warn("존재하지 않는 사용자: userId = {}", id);
-              return new NoSuchElementException("존재하지 않는 유저 id: " + id);
-            });
+    return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
   }
 
   private Channel findChannelOrThrow(UUID id) {
-    return channelRepository
-        .findById(id)
-        .orElseThrow(
-            () -> {
-              log.warn("존재하지 않는 채널: channelId = {}", id);
-              return new NoSuchElementException("존재하지 않는 채널 id: " + id);
-            });
+    return channelRepository.findById(id).orElseThrow(() -> new ChannelNotFoundException(id));
   }
 }

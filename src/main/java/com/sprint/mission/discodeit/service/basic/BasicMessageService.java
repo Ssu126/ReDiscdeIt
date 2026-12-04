@@ -9,6 +9,9 @@ import com.sprint.mission.discodeit.entity.BinaryContent;
 import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.Message;
 import com.sprint.mission.discodeit.entity.User;
+import com.sprint.mission.discodeit.exception.channel.ChannelNotFoundException;
+import com.sprint.mission.discodeit.exception.message.MessageNotFoundException;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
 import com.sprint.mission.discodeit.mapper.MessageMapper;
 import com.sprint.mission.discodeit.mapper.PageResponseMapper;
 import com.sprint.mission.discodeit.repository.BinaryContentRepository;
@@ -19,7 +22,6 @@ import com.sprint.mission.discodeit.service.MessageService;
 import com.sprint.mission.discodeit.storage.BinaryContentStorage;
 import java.time.Instant;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -49,7 +51,6 @@ public class BasicMessageService implements MessageService {
       MessageCreateRequest messageCreateRequest, List<BinaryContentCreateRequest> attachments) {
     User author = findUserOrThrow(messageCreateRequest.authorId());
     Channel channel = findChannelOrThrow(messageCreateRequest.channelId());
-    validateContent(messageCreateRequest.content());
 
     List<BinaryContent> attachmentContents = saveAttachments(attachments);
 
@@ -95,7 +96,6 @@ public class BasicMessageService implements MessageService {
   @Transactional
   public MessageDto update(UUID id, MessageUpdateRequest request) {
     Message message = findMessageOrThrow(id);
-    validateContent(request.newContent());
 
     message.update(request.newContent());
 
@@ -127,39 +127,16 @@ public class BasicMessageService implements MessageService {
   }
 
   private User findUserOrThrow(UUID userId) {
-    return userRepository
-        .findById(userId)
-        .orElseThrow(
-            () -> {
-              log.warn("존재하지 않는 사용자: userId = {}", userId);
-              return new NoSuchElementException("존재하지 않는 유저 id: " + userId);
-            });
+    return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
   }
 
   private Message findMessageOrThrow(UUID id) {
-    return messageRepository
-        .findById(id)
-        .orElseThrow(
-            () -> {
-              log.warn("존재하지 않는 메시지: messageId = {}", id);
-              return new NoSuchElementException("존재하지 않는 메시지 id: " + id);
-            });
+    return messageRepository.findById(id).orElseThrow(() -> new MessageNotFoundException(id));
   }
 
   private Channel findChannelOrThrow(UUID channelId) {
     return channelRepository
         .findById(channelId)
-        .orElseThrow(
-            () -> {
-              log.warn("존재하지 않는 채널: channelId = {}", channelId);
-              return new NoSuchElementException("존재하지 않는 채널 id: " + channelId);
-            });
-  }
-
-  private void validateContent(String content) {
-    if (content == null || content.isBlank()) {
-      log.warn("빈 메시지 내용으로 요청 거부");
-      throw new IllegalArgumentException("메시지 내용이 비어있습니다.");
-    }
+        .orElseThrow(() -> new ChannelNotFoundException(channelId));
   }
 }

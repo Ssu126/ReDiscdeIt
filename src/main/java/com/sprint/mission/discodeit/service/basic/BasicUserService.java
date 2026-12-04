@@ -7,6 +7,8 @@ import com.sprint.mission.discodeit.dto.response.UserDto;
 import com.sprint.mission.discodeit.entity.BinaryContent;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.entity.UserStatus;
+import com.sprint.mission.discodeit.exception.user.UserAlreadyExistsException;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
 import com.sprint.mission.discodeit.mapper.UserMapper;
 import com.sprint.mission.discodeit.repository.BinaryContentRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
@@ -14,7 +16,6 @@ import com.sprint.mission.discodeit.service.UserService;
 import com.sprint.mission.discodeit.storage.BinaryContentStorage;
 import java.time.Instant;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -120,25 +121,17 @@ public class BasicUserService implements UserService {
 
   private void validateDuplicateUsername(String username) {
     if (userRepository.existsByUsername(username)) {
-      log.warn("사용자 이름 중복: username = {}", username);
-      throw new IllegalArgumentException("이미 존재하는 이름: " + username);
+      throw new UserAlreadyExistsException("username", username);
     }
   }
 
   private void validateDuplicateEmail(String email) {
     if (userRepository.existsByEmail(email)) {
-      log.warn("이메일 중복으로 요청 거부");
-      throw new IllegalArgumentException("이미 존재하는 이메일: " + email);
+      throw new UserAlreadyExistsException("field", "email");
     }
   }
 
   private User findUserOrThrow(UUID id) {
-    return userRepository
-        .findById(id)
-        .orElseThrow(
-            () -> {
-              log.warn("존재하지 않는 사용자: userId = {}", id);
-              return new NoSuchElementException("존재하지 않는 유저 id: " + id);
-            });
+    return userRepository.findById(id).orElseThrow(() -> new UserNotFoundException(id));
   }
 }

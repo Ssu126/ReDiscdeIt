@@ -3,12 +3,12 @@ package com.sprint.mission.discodeit.service.basic;
 import com.sprint.mission.discodeit.dto.request.BinaryContentCreateRequest;
 import com.sprint.mission.discodeit.dto.response.BinaryContentDto;
 import com.sprint.mission.discodeit.entity.BinaryContent;
+import com.sprint.mission.discodeit.exception.binarycontent.BinaryContentNotFoundException;
 import com.sprint.mission.discodeit.mapper.BinaryContentMapper;
 import com.sprint.mission.discodeit.repository.BinaryContentRepository;
 import com.sprint.mission.discodeit.service.BinaryContentService;
 import com.sprint.mission.discodeit.storage.BinaryContentStorage;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -62,10 +62,6 @@ public class BasicBinaryContentService implements BinaryContentService {
   private BinaryContent findBinaryContentOrThrow(UUID id) {
     return binaryContentRepository
         .findById(id)
-        .orElseThrow(
-            () -> {
-              log.warn("존재하지 않는 파일: binaryContentId = {}", id);
-              return new NoSuchElementException("존재하지 않는 파일 id: " + id);
-            });
+        .orElseThrow(() -> new BinaryContentNotFoundException(id));
   }
 }
