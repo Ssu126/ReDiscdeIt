@@ -5,6 +5,7 @@ import com.sprint.mission.discodeit.dto.request.PrivateChannelCreateRequest;
 import com.sprint.mission.discodeit.dto.request.PublicChannelCreateRequest;
 import com.sprint.mission.discodeit.dto.response.ChannelDto;
 import com.sprint.mission.discodeit.service.ChannelService;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -27,7 +28,8 @@ public class ChannelController {
   private final ChannelService channelService;
 
   @RequestMapping(value = "/public", method = RequestMethod.POST)
-  public ResponseEntity<ChannelDto> createPublic(@RequestBody PublicChannelCreateRequest request) {
+  public ResponseEntity<ChannelDto> createPublic(
+      @Valid @RequestBody PublicChannelCreateRequest request) {
     log.debug("공개 채널 생성 요청: name = {}", request.name());
     ChannelDto created = channelService.createPublic(request);
     log.info("공개 채널 생성 완료: channelId = {}", created.id());
@@ -36,7 +38,7 @@ public class ChannelController {
 
   @RequestMapping(value = "/private", method = RequestMethod.POST)
   public ResponseEntity<ChannelDto> createPrivate(
-      @RequestBody PrivateChannelCreateRequest request) {
+      @Valid @RequestBody PrivateChannelCreateRequest request) {
     log.debug("비공개 채널 생성 요청: 참여자 수 = {}", request.participantIds().size());
     ChannelDto created = channelService.createPrivate(request);
     log.info("비공개 채널 생성 완료: channelId = {}", created.id());
@@ -45,7 +47,7 @@ public class ChannelController {
 
   @RequestMapping(value = "/{channelId}", method = RequestMethod.PATCH)
   public ResponseEntity<ChannelDto> update(
-      @PathVariable UUID channelId, @RequestBody ChannelUpdateRequest request) {
+      @PathVariable UUID channelId, @Valid @RequestBody ChannelUpdateRequest request) {
     log.debug("채널 수정 요청: channelId = {}", channelId);
     ChannelDto updated = channelService.update(channelId, request);
     log.info("채널 수정 완료: channelId = {}", channelId);

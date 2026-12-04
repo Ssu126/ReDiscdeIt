@@ -4,6 +4,7 @@ import com.sprint.mission.discodeit.dto.request.ReadStatusCreateRequest;
 import com.sprint.mission.discodeit.dto.request.ReadStatusUpdateRequest;
 import com.sprint.mission.discodeit.dto.response.ReadStatusDto;
 import com.sprint.mission.discodeit.service.ReadStatusService;
+import jakarta.validation.Valid;
 import java.util.List;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
@@ -24,13 +25,13 @@ public class ReadStatusController {
   private final ReadStatusService readStatusService;
 
   @RequestMapping(method = RequestMethod.POST)
-  public ResponseEntity<ReadStatusDto> create(@RequestBody ReadStatusCreateRequest request) {
+  public ResponseEntity<ReadStatusDto> create(@Valid @RequestBody ReadStatusCreateRequest request) {
     return ResponseEntity.status(HttpStatus.CREATED).body(readStatusService.create(request));
   }
 
   @RequestMapping(value = "/{readStatusId}", method = RequestMethod.PATCH)
   public ResponseEntity<ReadStatusDto> update(
-      @PathVariable UUID readStatusId, @RequestBody ReadStatusUpdateRequest request) {
+      @PathVariable UUID readStatusId, @Valid @RequestBody ReadStatusUpdateRequest request) {
     return ResponseEntity.ok(readStatusService.update(readStatusId, request));
   }
 
