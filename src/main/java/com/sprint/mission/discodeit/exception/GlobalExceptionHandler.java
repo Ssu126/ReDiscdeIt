@@ -1,29 +1,42 @@
 package com.sprint.mission.discodeit.exception;
 
 import com.sprint.mission.discodeit.dto.response.ErrorResponse;
-import java.util.NoSuchElementException;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
+@Slf4j
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-  @ExceptionHandler(NoSuchElementException.class)
-  public ResponseEntity<ErrorResponse> handleNotFound(NoSuchElementException e) {
-    return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ErrorResponse.of(404, e.getMessage()));
+  @ExceptionHandler(DiscodeitException.class)
+  public ResponseEntity<ErrorResponse> handleDiscodeitException(DiscodeitException e) {
+    log.warn("[{}] {} details = {}", e.getErrorCode(), e.getMessage(), e.getDetails());
+    return ResponseEntity.status(e.getErrorCode().getStatus()).body(ErrorResponse.of(e));
   }
 
-  @ExceptionHandler(IllegalArgumentException.class)
-  public ResponseEntity<ErrorResponse> handleBadRequest(IllegalArgumentException e) {
-    return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-        .body(ErrorResponse.of(400, e.getMessage()));
+  @ExceptionHandler(MethodArgumentNotValidException.class)
+  public ResponseEntity<ErrorResponse> handleValidation(MethodArgumentNotValidException e) {
+    Map<String, Object> details = new LinkedHashMap<>();
+    e.getBindingResult()
+        .getFieldErrors()
+        .forEach(
+            error ->
+                // 이미 있는 키면 넘어간다
+                details.putIfAbsent(error.getField(), error.getDefaultMessage()));
+    log.warn("요청 값 검증 실패: {}", details);
+    return ResponseEntity.badRequest().body(ErrorResponse.of(ErrorCode.INVALID_INPUT, e, details));
   }
 
   @ExceptionHandler(Exception.class)
   public ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {
+    log.error("예상하지 못한 예외 발생", e);
     return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-        .body(ErrorResponse.of(500, "서버 오류가 발생했습니다."));
+        .body(ErrorResponse.of(ErrorCode.INTERNAL_SERVER_ERROR, e));
   }
 }
