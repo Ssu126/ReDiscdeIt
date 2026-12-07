@@ -25,7 +25,7 @@ class ChannelRepositoryTest {
   @Autowired private TestEntityManager em;
 
   @Test
-  @DisplayName("채널 저장 성공 - id의 생성 시간이 자동으로 채워짐.")
+  @DisplayName("채널 저장 성공 - id의 생성 시간이 자동으로 채워짐")
   void save_success() {
     // given
     Channel channel = new Channel("public", "잡담방", ChannelType.PUBLIC);
