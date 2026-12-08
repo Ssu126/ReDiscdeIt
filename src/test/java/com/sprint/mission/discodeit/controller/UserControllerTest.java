@@ -27,7 +27,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import tools.jackson.databind.json.JsonMapper;
 
 @WebMvcTest(UserController.class)
-public class UserControllerTest {
+class UserControllerTest {
 
   @Autowired private MockMvc mockMvc;
   @Autowired private JsonMapper jsonMapper;
@@ -65,7 +65,7 @@ public class UserControllerTest {
   void create_fail_invalidEmail() throws Exception {
     // given
     UserCreateRequest request = new UserCreateRequest("su1", "wrongEmail", "su1111");
-    MockMultipartFile requestFile =
+    MockMultipartFile requestPart =
         new MockMultipartFile(
             "userCreateRequest",
             "",
@@ -74,7 +74,7 @@ public class UserControllerTest {
 
     // when & then
     mockMvc
-        .perform(multipart("/api/users").file(requestFile))
+        .perform(multipart("/api/users").file(requestPart))
         .andExpect(status().isBadRequest())
         .andExpect(jsonPath("$.code").value("INVALID_INPUT"))
         .andExpect(jsonPath("$.details.email").exists());
@@ -82,7 +82,7 @@ public class UserControllerTest {
   }
 
   @Test
-  @DisplayName("사용자 삭제 성공")
+  @DisplayName("사용자 삭제 성공 - 204 반환")
   void delete_success() throws Exception {
     // given
     UUID userId = UUID.randomUUID();
