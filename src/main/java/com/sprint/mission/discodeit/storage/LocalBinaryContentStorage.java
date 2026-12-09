@@ -1,6 +1,7 @@
 package com.sprint.mission.discodeit.storage;
 
 import com.sprint.mission.discodeit.dto.response.BinaryContentDto;
+import com.sprint.mission.discodeit.exception.binarycontent.BinaryContentNotFoundException;
 import jakarta.annotation.PostConstruct;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,8 +10,8 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.NoSuchElementException;
 import java.util.UUID;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.core.io.InputStreamResource;
@@ -21,6 +22,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Component;
 
+@Slf4j
 @Component
 // yaml에서 discodeit.storage.type이 local일 때만 Bean으로 등록
 @ConditionalOnProperty(name = "discodeit.storage.type", havingValue = "local")
@@ -46,7 +48,9 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
   public UUID put(UUID id, byte[] bytes) {
     try {
       Files.write(resolvePath(id), bytes);
+      log.info("파일 업로드 완료: binaryContentId = {}, size = {}", id, bytes.length);
     } catch (IOException e) {
+      log.error("파일 저장 실패: binaryContentId = {}", id, e);
       throw new UncheckedIOException("파일 저장에 실패했습니다: " + id, e);
     }
     return id;
@@ -56,11 +60,13 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
   public InputStream get(UUID id) {
     Path path = resolvePath(id);
     if (Files.notExists(path)) {
-      throw new NoSuchElementException("저장된 파일이 없습니다: " + id);
+      log.error("DB에는 있지만 저장소에 파일이 없다: binaryContentId = {}", id);
+      throw new BinaryContentNotFoundException(id);
     }
     try {
       return Files.newInputStream(path);
     } catch (IOException e) {
+      log.error("파일 읽기 실패: binaryContentId = {}", id, e);
       throw new UncheckedIOException("파일을 읽을 수 없습니다: " + id, e);
     }
   }

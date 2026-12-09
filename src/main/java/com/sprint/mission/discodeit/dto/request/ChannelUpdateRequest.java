@@ -1,3 +1,6 @@
 package com.sprint.mission.discodeit.dto.request;
 
-public record ChannelUpdateRequest(String newName, String newDescription) {}
+import jakarta.validation.constraints.Size;
+
+public record ChannelUpdateRequest(
+    @Size(max = 30) String newName, @Size(max = 500) String newDescription) {}

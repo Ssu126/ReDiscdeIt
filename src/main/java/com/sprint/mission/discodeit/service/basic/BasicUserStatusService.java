@@ -5,13 +5,15 @@ import com.sprint.mission.discodeit.dto.request.UserStatusUpdateRequest;
 import com.sprint.mission.discodeit.dto.response.UserStatusDto;
 import com.sprint.mission.discodeit.entity.User;
 import com.sprint.mission.discodeit.entity.UserStatus;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
+import com.sprint.mission.discodeit.exception.userstatus.UserStatusAlreadyExistsException;
+import com.sprint.mission.discodeit.exception.userstatus.UserStatusNotFoundException;
 import com.sprint.mission.discodeit.mapper.UserStatusMapper;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.repository.UserStatusRepository;
 import com.sprint.mission.discodeit.service.UserStatusService;
 import java.time.Instant;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -64,7 +66,7 @@ public class BasicUserStatusService implements UserStatusService {
     UserStatus userStatus =
         userStatusRepository
             .findByUserId(userId)
-            .orElseThrow(() -> new NoSuchElementException("상태 정보가 없는 유저 id: " + userId));
+            .orElseThrow(() -> new UserStatusNotFoundException("userId", userId));
 
     userStatus.update(lastActiveAt);
 
@@ -79,20 +81,18 @@ public class BasicUserStatusService implements UserStatusService {
   }
 
   private User findUserOrThrow(UUID userId) {
-    return userRepository
-        .findById(userId)
-        .orElseThrow(() -> new NoSuchElementException("존재하지 않는 유저 id: " + userId));
+    return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
   }
 
   private void validateNotDuplicated(UUID userId) {
     if (userStatusRepository.existsByUserId(userId)) {
-      throw new IllegalArgumentException("이미 상태 정보가 존재하는 유저 id: " + userId);
+      throw new UserStatusAlreadyExistsException(userId);
     }
   }
 
   private UserStatus findUserStatusOrThrow(UUID id) {
     return userStatusRepository
         .findById(id)
-        .orElseThrow(() -> new NoSuchElementException("존재하지 않는 유저 상태 id: " + id));
+        .orElseThrow(() -> new UserStatusNotFoundException("userStatusId", id));
   }
 }

@@ -1,12 +1,8 @@
 package com.sprint.mission.discodeit.dto.request;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import java.util.UUID;
 
-public record MessageCreateRequest(String content, UUID authorId, UUID channelId) {
-
-  public MessageCreateRequest {
-    if (authorId == null || channelId == null) {
-      throw new IllegalArgumentException("작성자와 채널은 필수입니다.");
-    }
-  }
-}
+public record MessageCreateRequest(
+    @NotBlank String content, @NotNull UUID authorId, @NotNull UUID channelId) {}

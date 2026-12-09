@@ -6,13 +6,16 @@ import com.sprint.mission.discodeit.dto.response.ReadStatusDto;
 import com.sprint.mission.discodeit.entity.Channel;
 import com.sprint.mission.discodeit.entity.ReadStatus;
 import com.sprint.mission.discodeit.entity.User;
+import com.sprint.mission.discodeit.exception.channel.ChannelNotFoundException;
+import com.sprint.mission.discodeit.exception.readstatus.ReadStatusAlreadyExistsException;
+import com.sprint.mission.discodeit.exception.readstatus.ReadStatusNotFoundException;
+import com.sprint.mission.discodeit.exception.user.UserNotFoundException;
 import com.sprint.mission.discodeit.mapper.ReadStatusMapper;
 import com.sprint.mission.discodeit.repository.ChannelRepository;
 import com.sprint.mission.discodeit.repository.ReadStatusRepository;
 import com.sprint.mission.discodeit.repository.UserRepository;
 import com.sprint.mission.discodeit.service.ReadStatusService;
 import java.util.List;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -71,27 +74,22 @@ public class BasicReadStatusService implements ReadStatusService {
   }
 
   private User findUserOrThrow(UUID userId) {
-    return userRepository
-        .findById(userId)
-        .orElseThrow(() -> new NoSuchElementException("존재하지 않는 유저 id: " + userId));
+    return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
   }
 
   private Channel findChannelOrThrow(UUID channelId) {
     return channelRepository
         .findById(channelId)
-        .orElseThrow(() -> new NoSuchElementException("존재하지 않는 채널 id: " + channelId));
+        .orElseThrow(() -> new ChannelNotFoundException(channelId));
   }
 
   private void validateNotDuplicated(UUID userId, UUID channelId) {
     if (readStatusRepository.existsByUserIdAndChannelId(userId, channelId)) {
-      throw new IllegalArgumentException(
-          "이미 존재하는 읽음 상태: userId = " + userId + ", channelId = " + channelId);
+      throw new ReadStatusAlreadyExistsException(userId, channelId);
     }
   }
 
   private ReadStatus findReadStatusOrThrow(UUID id) {
-    return readStatusRepository
-        .findById(id)
-        .orElseThrow(() -> new NoSuchElementException("존재하지 않는 읽음 상태 id: " + id));
+    return readStatusRepository.findById(id).orElseThrow(() -> new ReadStatusNotFoundException(id));
   }
 }
