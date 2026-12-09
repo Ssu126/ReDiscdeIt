@@ -1,6 +1,7 @@
 package com.sprint.mission.discodeit.storage;
 
 import com.sprint.mission.discodeit.dto.response.BinaryContentDto;
+import com.sprint.mission.discodeit.exception.binarycontent.BinaryContentNotFoundException;
 import jakarta.annotation.PostConstruct;
 import java.io.IOException;
 import java.io.InputStream;
@@ -9,7 +10,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.NoSuchElementException;
 import java.util.UUID;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -61,7 +61,7 @@ public class LocalBinaryContentStorage implements BinaryContentStorage {
     Path path = resolvePath(id);
     if (Files.notExists(path)) {
       log.error("DB에는 있지만 저장소에 파일이 없다: binaryContentId = {}", id);
-      throw new NoSuchElementException("저장된 파일이 없습니다: " + id);
+      throw new BinaryContentNotFoundException(id);
     }
     try {
       return Files.newInputStream(path);
