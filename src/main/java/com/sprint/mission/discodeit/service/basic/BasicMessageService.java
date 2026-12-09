@@ -83,7 +83,7 @@ public class BasicMessageService implements MessageService {
         (cursor == null
                 ? messageRepository.findAllByChannelId(channelId, firstPage)
                 : messageRepository.findAllByChannelIdAndCreatedAtLessThan(
-                    channelId, cursor, pageable))
+                    channelId, cursor, firstPage))
             .map(messageMapper::toDto);
 
     Instant nextCursor =
