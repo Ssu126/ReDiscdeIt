@@ -120,6 +120,7 @@ class MessageIntegrationTest {
             patch("/api/messages/{messageId}", UUID.randomUUID())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(jsonMapper.writeValueAsString(request)))
+        .andExpect(status().isNotFound())
         .andExpect(jsonPath("$.code").value("MESSAGE_NOT_FOUND"));
   }
 
@@ -139,7 +140,7 @@ class MessageIntegrationTest {
 
   @Test
   @DisplayName("메시지 삭제 실패 - 존재하지 않는 메시지면 404 반환")
-  void delete_fail() throws Exception {
+  void delete_fail_messageNotFound() throws Exception {
     // when & then
     mockMvc
         .perform(delete("/api/messages/{messageId}", UUID.randomUUID()))
@@ -163,8 +164,28 @@ class MessageIntegrationTest {
   }
 
   @Test
+  @DisplayName("채널 메시지 목록 조회 성공 - 커서 조회 시 page 파라미터는 무시")
+  void findAllByChannelId_success_cursorIgnoresPage() throws Exception {
+    // given
+    saveMessage("hello1");
+    saveMessage("hello2");
+    saveMessage("hello3");
+
+    // when & then
+    mockMvc
+        .perform(
+            get("/api/messages")
+                .param("channelId", channel.getId().toString())
+                .param("cursor", "2999-01-01T00:00:00Z")
+                .param("page", "1")
+                .param("size", "2"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.content.length()").value(2));
+  }
+
+  @Test
   @DisplayName("채널 메시지 목록 조회 실패 - 메시지가 없으면 빈 페이지 반환")
-  void findALlByChannelId_fail_empty() throws Exception {
+  void findAllByChannelId_fail_empty() throws Exception {
     // when & then
     mockMvc
         .perform(get("/api/messages").param("channelId", UUID.randomUUID().toString()))
